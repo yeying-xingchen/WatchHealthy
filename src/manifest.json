@@ -28,6 +28,8 @@
       "pages/steps": { "component": "steps" },
       "pages/heartrate": { "component": "heartrate" },
       "pages/sleep": { "component": "sleep" },
+      "pages/workout": { "component": "workout" },
+      "pages/workout-run": { "component": "workout-run" },
       "pages/settings": { "component": "settings" }
     }
   }

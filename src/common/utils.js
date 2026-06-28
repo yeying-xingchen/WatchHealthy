@@ -6,6 +6,23 @@ const MOCK = {
   battery: 78
 }
 
+// 运动类型定义：图标、默认配速快应用无 unicode emoji 时用文字标识
+const WORKOUT_TYPES = [
+  { key: 'run', name: '户外跑', icon: '跑', color: '#FF6B6B', met: 9.8 },
+  { key: 'walk', name: '步行', icon: '走', color: '#4ECDC4', met: 3.5 },
+  { key: 'cycle', name: '骑行', icon: '骑', color: '#00D9FF', met: 7.5 },
+  { key: 'indoor', name: '室内跑', icon: '室', color: '#9C27B0', met: 8.0 },
+  { key: 'swim', name: '游泳', icon: '游', color: '#2196F3', met: 8.3 },
+  { key: 'free', name: '自由训练', icon: '由', color: '#FFD93D', met: 5.0 }
+]
+
+// 近期运动记录（已完成）：时长(秒)、距离(米)、卡路里、类型
+const WORKOUT_HISTORY = [
+  { type: 'run', date: '06-27', duration: 2580, distance: 5600, calories: 412, avgHr: 152 },
+  { type: 'walk', date: '06-26', duration: 1800, distance: 2200, calories: 95, avgHr: 98 },
+  { type: 'cycle', date: '06-25', duration: 3600, distance: 18000, calories: 480, avgHr: 135 }
+]
+
 export function getHealthData() {
   return {
     steps: MOCK.steps,
@@ -30,6 +47,24 @@ export function getSleepData() {
 
 export function getBatteryLevel() {
   return MOCK.battery
+}
+
+export function getWorkoutTypes() {
+  return WORKOUT_TYPES
+}
+
+export function getWorkoutHistory() {
+  return WORKOUT_HISTORY
+}
+
+export function getWorkoutType(key) {
+  return WORKOUT_TYPES.find(t => t.key === key) || WORKOUT_TYPES[0]
+}
+
+// 估算卡路里：基于 MET 体重(默认70kg) 时长(秒)
+export function estimateCalories(met, seconds, weightKg) {
+  const w = weightKg || 70
+  return Math.round((met * w * (seconds / 3600)))
 }
 
 export function formatTime(date) {
@@ -68,3 +103,32 @@ export function formatNumber(n) {
 }
 
 export const DAY_LABELS = ['一', '二', '三', '四', '五', '六', '日']
+
+// 把秒数格式化为 H:MM:SS 或 M:SS
+export function formatDurationClock(totalSeconds) {
+  const s = Math.max(0, Math.floor(totalSeconds))
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  const sec = s % 60
+  const mm = m.toString().padStart(2, '0')
+  const ss = sec.toString().padStart(2, '0')
+  if (h > 0) {
+    return h + ':' + mm + ':' + ss
+  }
+  return mm + ':' + ss
+}
+
+// 配速：每公里用时 (距离为米)
+export function formatPace(seconds, distanceMeters) {
+  if (!distanceMeters || distanceMeters < 1) return '--'
+  const paceSec = seconds / (distanceMeters / 1000)
+  const m = Math.floor(paceSec / 60)
+  const s = Math.round(paceSec % 60).toString().padStart(2, '0')
+  return m + "'" + s + '"/km'
+}
+
+// 距离米转公里展示
+export function formatDistance(distanceMeters) {
+  if (!distanceMeters) return '0.00'
+  return (distanceMeters / 1000).toFixed(2)
+}

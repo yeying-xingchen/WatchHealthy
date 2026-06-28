@@ -36,7 +36,7 @@
         value="{{calValue}}"
         unit="kcal"
         bg-color="#3A2A1A"
-        ontap="goSettings">
+        ontap="goWorkout">
       </stat-card>
     </div>
 
@@ -68,11 +68,14 @@
     </div>
 
     <div class="bottom-nav">
+      <div class="nav-item" onclick="goBack">
+        <text class="nav-text">表盘</text>
+      </div>
       <div class="nav-item nav-active">
         <text class="nav-text nav-text-active">仪表盘</text>
       </div>
-      <div class="nav-item" onclick="goBack">
-        <text class="nav-text">表盘</text>
+      <div class="nav-item" onclick="goWorkout">
+        <text class="nav-text">运动</text>
       </div>
       <div class="nav-item" onclick="goSettings">
         <text class="nav-text">设置</text>
@@ -123,6 +126,9 @@ export default {
   },
   goSleep() {
     this.$app.$def.router.push({ uri: '/pages/sleep' })
+  },
+  goWorkout() {
+    this.$app.$def.router.push({ uri: '/pages/workout' })
   },
   goSettings() {
     this.$app.$def.router.push({ uri: '/pages/settings' })

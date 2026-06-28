@@ -1,0 +1,246 @@
+<template>
+  <div class="workout-page">
+    <div class="header">
+      <div class="back-btn" onclick="goBack">
+        <text class="back-text">&lt;</text>
+      </div>
+      <text class="header-title">运动</text>
+      <div class="spacer"></div>
+    </div>
+
+    <text class="section-title">选择运动类型</text>
+    <div class="type-grid">
+      <div class="type-item" for="{{types}}" onclick="startWorkout" data-type="{{$item.key}}">
+        <div class="type-icon" style="background-color: {{$item.color}}">
+          <text class="icon-text">{{$item.icon}}</text>
+        </div>
+        <text class="type-name">{{$item.name}}</text>
+      </div>
+    </div>
+
+    <text class="section-title">最近记录</text>
+    <div class="history-list">
+      <div class="history-item" for="{{history}}">
+        <div class="history-icon" style="background-color: {{$item.color}}">
+          <text class="icon-text">{{$item.icon}}</text>
+        </div>
+        <div class="history-info">
+          <text class="history-name">{{$item.name}}</text>
+          <text class="history-meta">{{$item.date}} · {{$item.duration}}</text>
+        </div>
+        <div class="history-stats">
+          <text class="history-dist">{{$item.distance}}</text>
+          <text class="history-cal">{{$item.calories}}</text>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import { getWorkoutTypes, getWorkoutHistory, getWorkoutType, formatDurationClock, formatDistance } from '../../common/utils.js'
+
+export default {
+  private: {
+    types: [],
+    history: []
+  },
+  onInit() {
+    this.types = getWorkoutTypes()
+    this.loadHistory()
+  },
+  loadHistory() {
+    const mockHistory = getWorkoutHistory().map(h => this.mapRecord(h))
+    this.history = mockHistory
+    // 尝试合并 storage 中真实记录
+    try {
+      const storage = require('@system.storage')
+      const self = this
+      storage.get({
+        key: 'workout_log',
+        success: function (data) {
+          if (!data) return
+          let list = []
+          try { list = JSON.parse(data) || [] } catch (e) { list = [] }
+          if (list.length === 0) return
+          const real = list.map(h => {
+            const t = getWorkoutType(h.type)
+            return {
+              icon: t.icon,
+              color: t.color,
+              name: t.name,
+              date: h.date || '今天',
+              duration: formatDurationClock(h.duration),
+              distance: formatDistance(h.distance) + 'km',
+              calories: (h.calories || 0) + 'kcal'
+            }
+          })
+          self.history = real.concat(mockHistory)
+        }
+      })
+    } catch (e) {
+      console.log('storage unavailable: ' + e)
+    }
+  },
+  mapRecord(h) {
+    const t = getWorkoutType(h.type)
+    return {
+      icon: t.icon,
+      color: t.color,
+      name: t.name,
+      date: h.date,
+      duration: formatDurationClock(h.duration),
+      distance: formatDistance(h.distance) + 'km',
+      calories: h.calories + 'kcal'
+    }
+  },
+  startWorkout(evt) {
+    let key = 'run'
+    if (evt && evt.target && evt.target.attr) {
+      key = evt.target.attr.dataType || key
+    }
+    this.$app.$def.router.push({ uri: '/pages/workout-run', params: { type: key } })
+  },
+  goBack() {
+    this.$app.$def.router.push({ uri: '/pages/index' })
+  }
+}
+</script>
+
+<style>
+.workout-page {
+  flex-direction: column;
+  background-color: #0A0A0F;
+  width: 100%;
+  height: 100%;
+}
+
+.header {
+  flex-direction: row;
+  align-items: center;
+  padding: 6px 12px;
+}
+
+.back-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background-color: #1A1A2E;
+  justify-content: center;
+  align-items: center;
+}
+
+.back-text {
+  font-size: 18px;
+  color: #FFD93D;
+}
+
+.header-title {
+  flex: 1;
+  font-size: 16px;
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+}
+
+.spacer {
+  width: 32px;
+}
+
+.section-title {
+  font-size: 12px;
+  color: #888888;
+  margin: 6px 14px 6px;
+}
+
+.type-grid {
+  flex-direction: row;
+  flex-wrap: wrap;
+  padding: 0 8px;
+}
+
+.type-item {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 56px;
+  margin: 4px 4px;
+}
+
+.type-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  justify-content: center;
+  align-items: center;
+}
+
+.type-name {
+  font-size: 10px;
+  color: #cccccc;
+  margin-top: 4px;
+}
+
+.icon-text {
+  font-size: 14px;
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.history-list {
+  flex-direction: column;
+  padding: 0 12px;
+}
+
+.history-item {
+  flex-direction: row;
+  align-items: center;
+  background-color: #12121A;
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+}
+
+.history-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  justify-content: center;
+  align-items: center;
+  margin-right: 10px;
+}
+
+.history-info {
+  flex-direction: column;
+  flex: 1;
+}
+
+.history-name {
+  font-size: 13px;
+  color: #ffffff;
+}
+
+.history-meta {
+  font-size: 10px;
+  color: #666666;
+  margin-top: 2px;
+}
+
+.history-stats {
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.history-dist {
+  font-size: 13px;
+  font-weight: bold;
+  color: #00D9FF;
+}
+
+.history-cal {
+  font-size: 10px;
+  color: #888888;
+  margin-top: 2px;
+}
+</style>

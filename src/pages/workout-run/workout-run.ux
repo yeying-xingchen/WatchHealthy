@@ -1,0 +1,289 @@
+<template>
+  <div class="run-page" style="background-color: {{bgColor}}">
+    <div class="type-badge">
+      <text class="type-text">{{typeName}}</text>
+    </div>
+
+    <div class="metrics">
+      <div class="metric-primary">
+        <text class="metric-value">{{elapsedDisplay}}</text>
+        <text class="metric-label">用时</text>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-cell">
+          <text class="cell-value">{{distanceText}}</text>
+          <text class="cell-label">距离(km)</text>
+        </div>
+        <div class="metric-cell">
+          <text class="cell-value hr-color">{{hrText}}</text>
+          <text class="cell-label">心率</text>
+        </div>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-cell">
+          <text class="cell-value">{{paceText}}</text>
+          <text class="cell-label">配速</text>
+        </div>
+        <div class="metric-cell">
+          <text class="cell-value cal-color">{{caloriesText}}</text>
+          <text class="cell-label">卡路里</text>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl-btn ctrl-end" onclick="endWorkout">
+        <text class="ctrl-text">结束</text>
+      </div>
+      <div class="ctrl-btn ctrl-main" onclick="togglePause">
+        <text class="ctrl-main-text">{{paused ? '继续' : '暂停'}}</text>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import { getWorkoutType, formatDurationClock, formatDistance, formatPace, estimateCalories } from '../../common/utils.js'
+
+export default {
+  private: {
+    typeKey: 'run',
+    typeName: '户外跑',
+    bgColor: '#3A1A1A',
+    elapsed: 0,
+    distance: 0,
+    hr: 90,
+    met: 9.8,
+    paused: false,
+    tickTimer: null,
+    elapsedDisplay: '00:00',
+    distanceText: '0.00',
+    hrText: '90',
+    paceText: "--'--\"/km",
+    caloriesText: '0'
+  },
+  onInit() {
+    const param = this.$app.$def && this.$app.$def.router && this.$app.$def.router.getParams ? this.$app.$def.router.getParams() : null
+    let key = 'run'
+    if (param && param.type) {
+      key = param.type
+    }
+    const t = getWorkoutType(key)
+    this.typeKey = t.key
+    this.typeName = t.name
+    this.met = t.met
+    this.bgColor = hexShade(t.color)
+    this.startTimer()
+  },
+  onDestroy() {
+    this.stopTimer()
+  },
+  startTimer() {
+    if (this.tickTimer) clearInterval(this.tickTimer)
+    this.tickTimer = setInterval(() => {
+      if (this.paused) return
+      this.elapsed += 1
+      // 模拟距离：根据 MET 推算速度 (m/s) ≈ met/4
+      const speed = this.met / 4
+      this.distance += Math.round(speed * 10) / 10
+      // 模拟心率：随时长上升后稳态，加入小幅波动
+      const baseHr = 90 + Math.min(70, this.elapsed / 3)
+      this.hr = Math.round(baseHr + (this.elapsed % 5 - 2))
+      this.refreshDisplay()
+    }, 1000)
+  },
+  stopTimer() {
+    if (this.tickTimer) {
+      clearInterval(this.tickTimer)
+      this.tickTimer = null
+    }
+  },
+  refreshDisplay() {
+    this.elapsedDisplay = formatDurationClock(this.elapsed)
+    this.distanceText = formatDistance(this.distance)
+    this.hrText = this.hr.toString()
+    this.paceText = formatPace(this.elapsed, this.distance)
+    this.caloriesText = estimateCalories(this.met, this.elapsed).toString()
+  },
+  togglePause() {
+    this.paused = !this.paused
+    if (!this.paused) {
+      this.refreshDisplay()
+    }
+  },
+  endWorkout() {
+    this.stopTimer()
+    this.refreshDisplay()
+    // 保存本次运动到 storage，供历史列表展示
+    const record = {
+      type: this.typeKey,
+      date: '今天',
+      duration: this.elapsed,
+      distance: Math.round(this.distance),
+      calories: estimateCalories(this.met, this.elapsed),
+      avgHr: this.hr
+    }
+    saveRecord(record)
+    this.$app.$def.router.replace({ uri: '/pages/workout' })
+  }
+}
+
+// 把运动记录写入 storage（key: workout_log，值为数组）
+function saveRecord(record) {
+  try {
+    const storage = require('@system.storage')
+    storage.get({
+      key: 'workout_log',
+      success: function (data) {
+        let list = []
+        if (data) {
+          try { list = JSON.parse(data) || [] } catch (e) { list = [] }
+        }
+        list.unshift(record)
+        if (list.length > 20) list = list.slice(0, 20)
+        storage.set({ key: 'workout_log', value: JSON.stringify(list) })
+      },
+      fail: function () {
+        storage.set({ key: 'workout_log', value: JSON.stringify([record]) })
+      }
+    })
+  } catch (e) {
+    console.log('storage unavailable: ' + e)
+  }
+}
+
+// 根据运动主色调生成深色背景
+function hexShade(hex) {
+  const map = {
+    '#FF6B6B': '#3A1A1A',
+    '#4ECDC4': '#1A2E2C',
+    '#00D9FF': '#102A36',
+    '#9C27B0': '#2A1430',
+    '#2196F3': '#12243A',
+    '#FFD93D': '#36300F'
+  }
+  return map[hex] || '#1A2A1A'
+}
+</script>
+
+<style>
+.run-page {
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.type-badge {
+  background-color: #000000;
+  border-radius: 12px;
+  padding: 3px 14px;
+  margin-top: 14px;
+}
+
+.type-text {
+  font-size: 13px;
+  color: #ffffff;
+}
+
+.metrics {
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: 14px;
+}
+
+.metric-primary {
+  flex-direction: column;
+  align-items: center;
+}
+
+.metric-value {
+  font-size: 44px;
+  font-weight: 300;
+  color: #ffffff;
+  letter-spacing: 1px;
+}
+
+.metric-label {
+  font-size: 12px;
+  color: #cccccc;
+  opacity: 0.8;
+}
+
+.metric-row {
+  flex-direction: row;
+  width: 90%;
+  margin-top: 12px;
+}
+
+.metric-cell {
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  background-color: #0D0D14;
+  border-radius: 14px;
+  padding: 8px 0;
+  margin: 0 4px;
+}
+
+.cell-value {
+  font-size: 20px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.cell-label {
+  font-size: 10px;
+  color: #888888;
+  margin-top: 2px;
+}
+
+.hr-color {
+  color: #FF6B6B;
+}
+
+.cal-color {
+  color: #FFD93D;
+}
+
+.controls {
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  margin-top: 16px;
+  margin-bottom: 14px;
+}
+
+.ctrl-btn {
+  justify-content: center;
+  align-items: center;
+  border-radius: 22px;
+  margin: 0 8px;
+}
+
+.ctrl-end {
+  width: 56px;
+  height: 56px;
+  background-color: #2A1A1A;
+}
+
+.ctrl-main {
+  width: 72px;
+  height: 72px;
+  background-color: #00D9FF;
+}
+
+.ctrl-text {
+  font-size: 13px;
+  color: #FF6B6B;
+}
+
+.ctrl-main-text {
+  font-size: 16px;
+  color: #0A0A0F;
+  font-weight: bold;
+}
+</style>
