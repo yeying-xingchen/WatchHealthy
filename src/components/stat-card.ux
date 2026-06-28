@@ -1,0 +1,76 @@
+<template>
+  <div class="stat-card" onclick="handleClick">
+    <div class="stat-icon" style="background-color: {{bgColor}}">
+      <text class="icon-text">{{iconText}}</text>
+    </div>
+    <div class="stat-info">
+      <text class="stat-value">{{value}}</text>
+      <text class="stat-unit">{{unit}}</text>
+    </div>
+    <text class="stat-label">{{label}}</text>
+  </div>
+</template>
+
+<script>
+export default {
+  props: {
+    iconText: { type: String, default: '' },
+    label: { type: String, default: '' },
+    value: { type: String, default: '0' },
+    unit: { type: String, default: '' },
+    bgColor: { type: String, default: '#1A1A2E' }
+  },
+  handleClick() {
+    this.$emit('tap')
+  }
+}
+</script>
+
+<style>
+.stat-card {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #1A1A2E;
+  border-radius: 16px;
+  padding: 12px 8px;
+  width: 46%;
+  margin: 2%;
+}
+
+.stat-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.icon-text {
+  font-size: 18px;
+}
+
+.stat-info {
+  flex-direction: row;
+  align-items: baseline;
+  margin-bottom: 2px;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.stat-unit {
+  font-size: 12px;
+  color: #888888;
+  margin-left: 2px;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #888888;
+}
+</style>

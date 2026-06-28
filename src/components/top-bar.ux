@@ -1,0 +1,78 @@
+<template>
+  <div class="top-bar">
+    <div class="battery-area">
+      <text class="battery-text">{{battery}}%</text>
+      <div class="battery-icon">
+        <div class="battery-fill" style="width: {{battery}}%"></div>
+      </div>
+    </div>
+    <text class="time-text">{{timeText}}</text>
+  </div>
+</template>
+
+<script>
+import { formatTime, getBatteryLevel } from '../common/utils.js'
+
+export default {
+  private: {
+    timeText: '',
+    battery: 0,
+    timer: null
+  },
+  onInit() {
+    this.updateTime()
+    this.battery = getBatteryLevel()
+    this.timer = setInterval(() => {
+      this.updateTime()
+    }, 30000)
+  },
+  onDestroy() {
+    if (this.timer) {
+      clearInterval(this.timer)
+    }
+  },
+  updateTime() {
+    this.timeText = formatTime()
+  }
+}
+</script>
+
+<style>
+.top-bar {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 4px 16px;
+}
+
+.battery-area {
+  flex-direction: row;
+  align-items: center;
+}
+
+.battery-text {
+  font-size: 11px;
+  color: #888888;
+  margin-right: 4px;
+}
+
+.battery-icon {
+  width: 24px;
+  height: 12px;
+  border: 1px solid #888888;
+  border-radius: 2px;
+  padding: 1px;
+}
+
+.battery-fill {
+  height: 100%;
+  background-color: #4CAF50;
+  border-radius: 1px;
+}
+
+.time-text {
+  font-size: 12px;
+  color: #888888;
+}
+</style>

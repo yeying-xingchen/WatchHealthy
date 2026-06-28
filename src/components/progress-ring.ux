@@ -1,0 +1,77 @@
+<template>
+  <div class="progress-ring">
+    <stack class="ring-stack">
+      <div class="ring-bg"></div>
+      <div class="ring-fill" style="border-color: {{color}}; clip-path: {{clipPath}}"></div>
+      <div class="ring-center">
+        <text class="ring-value" style="color: {{color}}">{{displayValue}}</text>
+        <text class="ring-label">{{label}}</text>
+      </div>
+    </stack>
+  </div>
+</template>
+
+<script>
+export default {
+  props: {
+    percent: { type: Number, default: 0 },
+    color: { type: String, default: '#00D9FF' },
+    displayValue: { type: String, default: '0' },
+    label: { type: String, default: '' },
+    size: { type: Number, default: 100 }
+  },
+  computed: {
+    clipPath() {
+      const p = Math.min(Math.max(this.percent, 0), 100)
+      return 'inset(0 ' + (100 - p) + '% 0 0)'
+    }
+  }
+}
+</script>
+
+<style>
+.progress-ring {
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-stack {
+  width: {{size}}px;
+  height: {{size}}px;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-bg {
+  width: {{size}}px;
+  height: {{size}}px;
+  border-radius: {{size / 2}}px;
+  border: 4px solid #2A2A3E;
+  position: absolute;
+}
+
+.ring-fill {
+  width: {{size}}px;
+  height: {{size}}px;
+  border-radius: {{size / 2}}px;
+  border: 4px solid;
+  position: absolute;
+}
+
+.ring-center {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-value {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.ring-label {
+  font-size: 10px;
+  color: #888888;
+  margin-top: 2px;
+}
+</style>
