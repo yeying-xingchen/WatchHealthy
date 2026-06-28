@@ -50,6 +50,7 @@
 <import name="progress-ring" src="../../components/progress-ring.ux"></import>
 
 <script>
+import router from '@system.router'
 import { formatTime, formatDate, getHealthData } from '../../common/utils.js'
 
 export default {
@@ -88,19 +89,19 @@ export default {
     this.stepsPercent = Math.round((data.steps.current / data.steps.goal) * 100)
   },
   goDashboard() {
-    this.$app.$def.router.push({ uri: '/pages/dashboard' })
+    router.push({ uri: '/pages/dashboard' })
   },
   goSteps() {
-    this.$app.$def.router.push({ uri: '/pages/steps' })
+    router.push({ uri: '/pages/steps' })
   },
   goHeartRate() {
-    this.$app.$def.router.push({ uri: '/pages/heartrate' })
+    router.push({ uri: '/pages/heartrate' })
   },
   goSleep() {
-    this.$app.$def.router.push({ uri: '/pages/sleep' })
+    router.push({ uri: '/pages/sleep' })
   },
   goWorkout() {
-    this.$app.$def.router.push({ uri: '/pages/workout' })
+    router.push({ uri: '/pages/workout' })
   }
 }
 </script>

@@ -53,6 +53,7 @@
 <import name="bar-chart" src="../../components/bar-chart.ux"></import>
 
 <script>
+import router from '@system.router'
 import { getStepsData, DAY_LABELS } from '../../common/utils.js'
 
 export default {
@@ -81,7 +82,7 @@ export default {
     }))
   },
   goBack() {
-    this.$app.$def.router.push({ uri: '/pages/dashboard' })
+    router.push({ uri: '/pages/dashboard' })
   }
 }
 </script>

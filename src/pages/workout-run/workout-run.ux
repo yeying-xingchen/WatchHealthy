@@ -45,6 +45,7 @@
 </template>
 
 <script>
+import router from '@system.router'
 import { getWorkoutType, formatDurationClock, formatDistance, formatPace, estimateCalories } from '../../common/utils.js'
 
 export default {
@@ -65,17 +66,32 @@ export default {
     caloriesText: '0'
   },
   onInit() {
-    const param = this.$app.$def && this.$app.$def.router && this.$app.$def.router.getParams ? this.$app.$def.router.getParams() : null
-    let key = 'run'
-    if (param && param.type) {
-      key = param.type
+    this.loadWorkoutType()
+    this.startTimer()
+  },
+  loadWorkoutType() {
+    const self = this
+    try {
+      const storage = require('@system.storage')
+      storage.get({
+        key: 'selected_workout_type',
+        success: function (data) {
+          self.applyWorkoutType(data || 'run')
+        },
+        fail: function () {
+          self.applyWorkoutType('run')
+        }
+      })
+    } catch (e) {
+      this.applyWorkoutType('run')
     }
-    const t = getWorkoutType(key)
+  },
+  applyWorkoutType(key) {
+    const t = getWorkoutType(key || 'run')
     this.typeKey = t.key
     this.typeName = t.name
     this.met = t.met
     this.bgColor = hexShade(t.color)
-    this.startTimer()
   },
   onDestroy() {
     this.stopTimer()
@@ -126,7 +142,7 @@ export default {
       avgHr: this.hr
     }
     saveRecord(record)
-    this.$app.$def.router.replace({ uri: '/pages/workout' })
+    router.replace({ uri: '/pages/workout' })
   }
 }
 

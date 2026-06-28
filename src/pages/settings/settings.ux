@@ -59,6 +59,7 @@
 </template>
 
 <script>
+import router from '@system.router'
 import { getHealthData } from '../../common/utils.js'
 
 export default {
@@ -91,7 +92,7 @@ export default {
     this.hrAlert = evt.checked
   },
   goBack() {
-    this.$app.$def.router.push({ uri: '/pages/dashboard' })
+    router.push({ uri: '/pages/dashboard' })
   }
 }
 </script>

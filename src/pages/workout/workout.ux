@@ -38,6 +38,7 @@
 </template>
 
 <script>
+import router from '@system.router'
 import { getWorkoutTypes, getWorkoutHistory, getWorkoutType, formatDurationClock, formatDistance } from '../../common/utils.js'
 
 export default {
@@ -99,10 +100,20 @@ export default {
     if (evt && evt.target && evt.target.attr) {
       key = evt.target.attr.dataType || key
     }
-    this.$app.$def.router.push({ uri: '/pages/workout-run', params: { type: key } })
+    saveSelectedType(key)
+    router.push({ uri: '/pages/workout-run' })
   },
   goBack() {
-    this.$app.$def.router.push({ uri: '/pages/index' })
+    router.push({ uri: '/pages/index' })
+  }
+}
+
+function saveSelectedType(key) {
+  try {
+    const storage = require('@system.storage')
+    storage.set({ key: 'selected_workout_type', value: key })
+  } catch (e) {
+    console.log('storage unavailable: ' + e)
   }
 }
 </script>
