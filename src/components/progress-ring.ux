@@ -1,8 +1,8 @@
 <template>
   <div class="progress-ring">
-    <stack class="ring-stack">
-      <div class="ring-bg"></div>
-      <div class="ring-fill" style="border-color: {{color}}; clip-path: {{clipPath}}"></div>
+    <stack class="ring-stack" style="width: {{size}}px; height: {{size}}px">
+      <div class="ring-bg" style="width: {{size}}px; height: {{size}}px; border-radius: {{size / 2}}px"></div>
+      <div class="ring-fill" style="width: {{size}}px; height: {{size}}px; border-radius: {{size / 2}}px; border-color: {{color}}"></div>
       <div class="ring-center">
         <text class="ring-value" style="color: {{color}}">{{displayValue}}</text>
         <text class="ring-label">{{label}}</text>
@@ -36,24 +36,16 @@ export default {
 }
 
 .ring-stack {
-  width: {{size}}px;
-  height: {{size}}px;
   align-items: center;
   justify-content: center;
 }
 
 .ring-bg {
-  width: {{size}}px;
-  height: {{size}}px;
-  border-radius: {{size / 2}}px;
   border: 4px solid #2A2A3E;
   position: absolute;
 }
 
 .ring-fill {
-  width: {{size}}px;
-  height: {{size}}px;
-  border-radius: {{size / 2}}px;
   border: 4px solid;
   position: absolute;
 }

@@ -1,6 +1,6 @@
 <template>
   <div class="bar-chart">
-    <div class="bars-row">
+    <div class="bars-row" style="height: {{maxHeight + 20}}px">
       <div for="{{bars}}" class="bar-item">
         <div class="bar-fill" style="height: {{$item.height}}px; background-color: {{color}}"></div>
         <text class="bar-label">{{$item.label}}</text>
@@ -39,7 +39,6 @@ export default {
   flex-direction: row;
   justify-content: space-around;
   align-items: flex-end;
-  height: {{maxHeight + 20}}px;
 }
 
 .bar-item {
