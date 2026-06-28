@@ -1,0 +1,10 @@
+<script>
+export default {
+  onCreate() {
+    console.log('WatchHealthy app created')
+  },
+  onDestroy() {
+    console.log('WatchHealthy app destroyed')
+  }
+}
+</script>
