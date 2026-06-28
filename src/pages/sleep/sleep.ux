@@ -1,0 +1,273 @@
+<template>
+  <div class="detail-page">
+    <div class="header">
+      <div class="back-btn" onclick="goBack">
+        <text class="back-text">&lt;</text>
+      </div>
+      <text class="header-title">睡眠详情</text>
+      <div class="spacer"></div>
+    </div>
+
+    <div class="hero-stat">
+      <text class="hero-value sleep-color">{{sleepHours}}</text>
+      <text class="hero-unit">小时</text>
+      <text class="hero-label">{{sleepDuration}}</text>
+    </div>
+
+    <div class="sleep-stages">
+      <text class="section-title">睡眠阶段</text>
+      <div class="stage-bars">
+        <div class="stage-item" style="flex: {{deepRatio}}">
+          <div class="stage-color" style="background-color: #1A3A5C"></div>
+          <text class="stage-name">深睡</text>
+          <text class="stage-time">{{deepHours}}</text>
+        </div>
+        <div class="stage-item" style="flex: {{lightRatio}}">
+          <div class="stage-color" style="background-color: #3A5C8A"></div>
+          <text class="stage-name">浅睡</text>
+          <text class="stage-time">{{lightHours}}</text>
+        </div>
+        <div class="stage-item" style="flex: {{remRatio}}">
+          <div class="stage-color" style="background-color: #6B8FC9"></div>
+          <text class="stage-name">REM</text>
+          <text class="stage-time">{{remHours}}</text>
+        </div>
+        <div class="stage-item" style="flex: {{awakeRatio}}">
+          <div class="stage-color" style="background-color: #FFD93D"></div>
+          <text class="stage-name">清醒</text>
+          <text class="stage-time">{{awakeHours}}</text>
+        </div>
+      </div>
+    </div>
+
+    <div class="sleep-score-card">
+      <text class="score-title">睡眠评分</text>
+      <text class="score-value">{{sleepScore}}</text>
+      <text class="score-label">分</text>
+    </div>
+
+    <div class="tips-section">
+      <text class="section-title">建议</text>
+      <text class="tip-text">{{sleepTip}}</text>
+    </div>
+
+    <div class="chart-section">
+      <text class="section-title">近7天睡眠趋势 (小时)</text>
+      <bar-chart data="{{chartData}}" color="#6B8FC9" max-height="60"></bar-chart>
+    </div>
+  </div>
+</template>
+
+<import name="bar-chart" src="../../components/bar-chart.ux"></import>
+
+<script>
+import { getSleepData, formatDuration, DAY_LABELS } from '../../common/utils.js'
+
+export default {
+  private: {
+    sleepHours: '0',
+    sleepDuration: '',
+    deepHours: '',
+    lightHours: '',
+    remHours: '',
+    awakeHours: '',
+    deepRatio: 1,
+    lightRatio: 1,
+    remRatio: 1,
+    awakeRatio: 1,
+    sleepScore: 0,
+    sleepTip: '',
+    chartData: []
+  },
+  onInit() {
+    const data = getSleepData()
+    const totalMin = data.total
+    this.sleepHours = (totalMin / 60).toFixed(1)
+    this.sleepDuration = formatDuration(totalMin)
+
+    const formatH = (m) => (m / 60).toFixed(1) + 'h'
+    this.deepHours = formatH(data.deep)
+    this.lightHours = formatH(data.light)
+    this.remHours = formatH(data.rem)
+    this.awakeHours = formatH(data.awake)
+
+    this.deepRatio = data.deep
+    this.lightRatio = data.light
+    this.remRatio = data.rem
+    this.awakeRatio = Math.max(data.awake, 1)
+
+    this.sleepScore = Math.round(
+      (data.deep * 0.4 + data.rem * 0.3 + data.light * 0.2 - data.awake * 0.1) / totalMin * 100
+    )
+    if (this.sleepScore >= 85) {
+      this.sleepTip = '睡眠质量优秀，请保持规律的作息习惯。'
+    } else if (this.sleepScore >= 70) {
+      this.sleepTip = '睡眠质量良好，建议在睡前减少屏幕使用时间。'
+    } else {
+      this.sleepTip = '睡眠质量有待改善，建议固定就寝时间，避免睡前摄入咖啡因。'
+    }
+
+    this.chartData = data.history.map((v, i) => ({
+      label: DAY_LABELS[i],
+      value: Math.round(v / 60 * 10) / 10
+    }))
+  },
+  goBack() {
+    this.$app.$def.router.push({ uri: '/pages/dashboard' })
+  }
+}
+</script>
+
+<style>
+.detail-page {
+  flex-direction: column;
+  background-color: #0A0A0F;
+  width: 100%;
+  height: 100%;
+}
+
+.header {
+  flex-direction: row;
+  align-items: center;
+  padding: 8px 12px;
+}
+
+.back-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background-color: #1A1A2E;
+  justify-content: center;
+  align-items: center;
+}
+
+.back-text {
+  font-size: 18px;
+  color: #6B8FC9;
+}
+
+.header-title {
+  flex: 1;
+  font-size: 16px;
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+}
+
+.spacer {
+  width: 32px;
+}
+
+.hero-stat {
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0;
+}
+
+.hero-value {
+  font-size: 48px;
+  font-weight: 300;
+}
+
+.sleep-color {
+  color: #6B8FC9;
+}
+
+.hero-unit {
+  font-size: 16px;
+  color: #888888;
+  margin-top: -4px;
+}
+
+.hero-label {
+  font-size: 12px;
+  color: #666666;
+  margin-top: 4px;
+}
+
+.sleep-stages {
+  flex-direction: column;
+  padding: 0 16px;
+  margin-bottom: 12px;
+}
+
+.section-title {
+  font-size: 13px;
+  color: #888888;
+  margin-bottom: 10px;
+}
+
+.stage-bars {
+  flex-direction: row;
+  height: 60px;
+  align-items: flex-end;
+}
+
+.stage-item {
+  flex-direction: column;
+  align-items: center;
+  margin: 0 2px;
+}
+
+.stage-color {
+  width: 100%;
+  height: 30px;
+  border-radius: 4px 4px 0 0;
+}
+
+.stage-name {
+  font-size: 9px;
+  color: #cccccc;
+  margin-top: 4px;
+}
+
+.stage-time {
+  font-size: 9px;
+  color: #888888;
+}
+
+.sleep-score-card {
+  flex-direction: column;
+  align-items: center;
+  background-color: #12121A;
+  border-radius: 16px;
+  padding: 12px;
+  margin: 0 16px 12px;
+}
+
+.score-title {
+  font-size: 12px;
+  color: #888888;
+  margin-bottom: 2px;
+}
+
+.score-value {
+  font-size: 36px;
+  font-weight: bold;
+  color: #6B8FC9;
+}
+
+.score-label {
+  font-size: 14px;
+  color: #888888;
+}
+
+.tips-section {
+  flex-direction: column;
+  padding: 0 16px;
+  margin-bottom: 12px;
+}
+
+.tip-text {
+  font-size: 11px;
+  color: #aaaaaa;
+  background-color: #12121A;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.chart-section {
+  flex-direction: column;
+  padding: 0 16px;
+}
+</style>

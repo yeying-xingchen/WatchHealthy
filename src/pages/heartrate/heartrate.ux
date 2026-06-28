@@ -1,0 +1,266 @@
+<template>
+  <div class="detail-page">
+    <div class="header">
+      <div class="back-btn" onclick="goBack">
+        <text class="back-text">&lt;</text>
+      </div>
+      <text class="header-title">心率详情</text>
+      <div class="spacer"></div>
+    </div>
+
+    <div class="hero-stat">
+      <text class="hero-value hr-color">{{hrCurrent}}</text>
+      <text class="hero-unit">BPM</text>
+      <div class="hr-status">
+        <text class="status-text">{{hrStatus}}</text>
+      </div>
+    </div>
+
+    <div class="hr-range">
+      <div class="range-item">
+        <text class="range-label">最低</text>
+        <text class="range-value">{{hrMin}}</text>
+      </div>
+      <div class="range-divider"></div>
+      <div class="range-item">
+        <text class="range-label">最高</text>
+        <text class="range-value hr-max">{{hrMax}}</text>
+      </div>
+      <div class="range-divider"></div>
+      <div class="range-item">
+        <text class="range-label">平均</text>
+        <text class="range-value">{{hrAvg}}</text>
+      </div>
+    </div>
+
+    <div class="zones-section">
+      <text class="section-title">心率区间</text>
+      <div class="zone-bars">
+        <div class="zone-row" for="{{zones}}">
+          <text class="zone-name">{{$item.name}}</text>
+          <div class="zone-bar-bg">
+            <div class="zone-bar-fill" style="width: {{$item.pct}}%; background-color: {{$item.color}}"></div>
+          </div>
+          <text class="zone-time">{{$item.time}}</text>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-section">
+      <text class="section-title">近7天心率趋势 (BPM)</text>
+      <bar-chart data="{{chartData}}" color="#FF6B6B" max-height="60"></bar-chart>
+    </div>
+  </div>
+</template>
+
+<import name="bar-chart" src="../../components/bar-chart.ux"></import>
+
+<script>
+import { getHeartRateData, DAY_LABELS } from '../../common/utils.js'
+
+export default {
+  private: {
+    hrCurrent: 0,
+    hrMin: 0,
+    hrMax: 0,
+    hrAvg: 0,
+    hrStatus: '',
+    zones: [],
+    chartData: []
+  },
+  onInit() {
+    const data = getHeartRateData()
+    this.hrCurrent = data.current
+    this.hrMin = data.min
+    this.hrMax = data.max
+    this.hrAvg = data.avg
+    if (data.current < 60) {
+      this.hrStatus = '静息'
+    } else if (data.current < 100) {
+      this.hrStatus = '正常'
+    } else if (data.current < 120) {
+      this.hrStatus = '偏高'
+    } else {
+      this.hrStatus = '运动'
+    }
+    this.zones = [
+      { name: '热身', pct: 15, time: '45m', color: '#4ECDC4' },
+      { name: '燃脂', pct: 30, time: '1h 30m', color: '#44B4A8' },
+      { name: '有氧', pct: 35, time: '1h 45m', color: '#FFD93D' },
+      { name: '无氧', pct: 15, time: '45m', color: '#FF6B6B' },
+      { name: '极限', pct: 5, time: '15m', color: '#E74C3C' }
+    ]
+    this.chartData = data.history.map((v, i) => ({
+      label: DAY_LABELS[i],
+      value: v
+    }))
+  },
+  goBack() {
+    this.$app.$def.router.push({ uri: '/pages/dashboard' })
+  }
+}
+</script>
+
+<style>
+.detail-page {
+  flex-direction: column;
+  background-color: #0A0A0F;
+  width: 100%;
+  height: 100%;
+}
+
+.header {
+  flex-direction: row;
+  align-items: center;
+  padding: 8px 12px;
+}
+
+.back-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background-color: #1A1A2E;
+  justify-content: center;
+  align-items: center;
+}
+
+.back-text {
+  font-size: 18px;
+  color: #FF6B6B;
+}
+
+.header-title {
+  flex: 1;
+  font-size: 16px;
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+}
+
+.spacer {
+  width: 32px;
+}
+
+.hero-stat {
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0;
+}
+
+.hero-value {
+  font-size: 48px;
+  font-weight: 300;
+}
+
+.hr-color {
+  color: #FF6B6B;
+}
+
+.hero-unit {
+  font-size: 16px;
+  color: #888888;
+  margin-top: -4px;
+}
+
+.hr-status {
+  background-color: #2A1A1A;
+  border-radius: 10px;
+  padding: 2px 12px;
+  margin-top: 6px;
+}
+
+.status-text {
+  font-size: 11px;
+  color: #FF6B6B;
+}
+
+.hr-range {
+  flex-direction: row;
+  justify-content: space-around;
+  align-items: center;
+  background-color: #12121A;
+  border-radius: 16px;
+  padding: 12px;
+  margin: 0 16px 16px;
+}
+
+.range-item {
+  flex-direction: column;
+  align-items: center;
+}
+
+.range-label {
+  font-size: 10px;
+  color: #888888;
+  margin-bottom: 2px;
+}
+
+.range-value {
+  font-size: 20px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.hr-max {
+  color: #E74C3C;
+}
+
+.range-divider {
+  width: 1px;
+  height: 30px;
+  background-color: #2A2A3E;
+}
+
+.zones-section {
+  flex-direction: column;
+  padding: 0 16px;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-size: 13px;
+  color: #888888;
+  margin-bottom: 10px;
+}
+
+.zone-bars {
+  flex-direction: column;
+}
+
+.zone-row {
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.zone-name {
+  font-size: 10px;
+  color: #cccccc;
+  width: 30px;
+}
+
+.zone-bar-bg {
+  flex: 1;
+  height: 10px;
+  background-color: #1A1A2E;
+  border-radius: 5px;
+  margin: 0 8px;
+}
+
+.zone-bar-fill {
+  height: 100%;
+  border-radius: 5px;
+}
+
+.zone-time {
+  font-size: 10px;
+  color: #888888;
+  width: 36px;
+  text-align: right;
+}
+
+.chart-section {
+  flex-direction: column;
+  padding: 0 16px;
+}
+</style>

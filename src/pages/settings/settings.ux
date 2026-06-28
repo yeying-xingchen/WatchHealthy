@@ -1,0 +1,171 @@
+<template>
+  <div class="settings-page">
+    <div class="header">
+      <div class="back-btn" onclick="goBack">
+        <text class="back-text">&lt;</text>
+      </div>
+      <text class="header-title">设置</text>
+      <div class="spacer"></div>
+    </div>
+
+    <div class="section">
+      <text class="section-title">目标设置</text>
+      <div class="setting-item" onclick="toggleStepsGoal">
+        <text class="setting-label">每日步数目标</text>
+        <text class="setting-value">{{stepsGoal}} 步</text>
+      </div>
+      <div class="setting-item">
+        <text class="setting-label">每日卡路里目标</text>
+        <text class="setting-value">{{calGoal}} kcal</text>
+      </div>
+    </div>
+
+    <div class="section">
+      <text class="section-title">提醒</text>
+      <div class="setting-item">
+        <text class="setting-label">久坐提醒</text>
+        <switch checked="{{sedentaryReminder}}" onchange="toggleSedentary"></switch>
+      </div>
+      <div class="setting-item">
+        <text class="setting-label">喝水提醒</text>
+        <switch checked="{{waterReminder}}" onchange="toggleWater"></switch>
+      </div>
+      <div class="setting-item">
+        <text class="setting-label">心率过高提醒</text>
+        <switch checked="{{hrAlert}}" onchange="toggleHrAlert"></switch>
+      </div>
+    </div>
+
+    <div class="section">
+      <text class="section-title">设备</text>
+      <div class="setting-item">
+        <text class="setting-label">电量</text>
+        <text class="setting-value">{{battery}}%</text>
+      </div>
+      <div class="setting-item">
+        <text class="setting-label">固件版本</text>
+        <text class="setting-value">v1.0.0</text>
+      </div>
+    </div>
+
+    <div class="section">
+      <text class="section-title">关于</text>
+      <div class="setting-item">
+        <text class="setting-label">WatchHealthy</text>
+        <text class="setting-value">智能健康手环</text>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import { getHealthData } from '../../common/utils.js'
+
+export default {
+  private: {
+    stepsGoal: 10000,
+    calGoal: 2200,
+    battery: 0,
+    sedentaryReminder: true,
+    waterReminder: true,
+    hrAlert: false
+  },
+  onInit() {
+    const data = getHealthData()
+    this.stepsGoal = data.steps.goal
+    this.calGoal = data.calories.goal
+    this.battery = data.battery
+  },
+  toggleStepsGoal() {
+    const goals = [6000, 8000, 10000, 12000, 15000]
+    const idx = goals.indexOf(this.stepsGoal)
+    this.stepsGoal = goals[(idx + 1) % goals.length]
+  },
+  toggleSedentary(evt) {
+    this.sedentaryReminder = evt.checked
+  },
+  toggleWater(evt) {
+    this.waterReminder = evt.checked
+  },
+  toggleHrAlert(evt) {
+    this.hrAlert = evt.checked
+  },
+  goBack() {
+    this.$app.$def.router.push({ uri: '/pages/dashboard' })
+  }
+}
+</script>
+
+<style>
+.settings-page {
+  flex-direction: column;
+  background-color: #0A0A0F;
+  width: 100%;
+  height: 100%;
+}
+
+.header {
+  flex-direction: row;
+  align-items: center;
+  padding: 8px 12px;
+}
+
+.back-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background-color: #1A1A2E;
+  justify-content: center;
+  align-items: center;
+}
+
+.back-text {
+  font-size: 18px;
+  color: #FFD93D;
+}
+
+.header-title {
+  flex: 1;
+  font-size: 16px;
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+}
+
+.spacer {
+  width: 32px;
+}
+
+.section {
+  flex-direction: column;
+  margin-bottom: 16px;
+  padding: 0 16px;
+}
+
+.section-title {
+  font-size: 12px;
+  color: #666666;
+  margin-bottom: 8px;
+  margin-left: 4px;
+}
+
+.setting-item {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #12121A;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 4px;
+}
+
+.setting-label {
+  font-size: 14px;
+  color: #ffffff;
+}
+
+.setting-value {
+  font-size: 13px;
+  color: #888888;
+}
+</style>
